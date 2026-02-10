@@ -14,19 +14,40 @@ export function Footer() {
           
           <div>
             <h4 className="font-bold mb-4 text-accent">Shop</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/80">
-              <li><Link href="/products?category=Men" className="hover:text-white transition-colors">Men's Collection</Link></li>
-              <li><Link href="/products?category=Kids" className="hover:text-white transition-colors">Kids' Collection</Link></li>
-              <li><Link href="/products" className="hover:text-white transition-colors">New Arrivals</Link></li>
+            <ul className="space-y-3 text-sm">
+              <li>
+                <Link 
+                  href="/products?category=Men" 
+                  className="block py-1 hover:text-white transition-colors hover:underline"
+                >
+                  Men's Collection
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="/products?category=Kids" 
+                  className="block py-1 hover:text-white transition-colors hover:underline"
+                >
+                  Kids' Collection
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="/products" 
+                  className="block py-1 hover:text-white transition-colors hover:underline"
+                >
+                  New Arrivals
+                </Link>
+              </li>
             </ul>
           </div>
           
           <div>
             <h4 className="font-bold mb-4 text-accent">Customer Care</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/80">
-              <li><Link href="/" className="hover:text-white transition-colors">Contact Us</Link></li>
-              <li><Link href="/" className="hover:text-white transition-colors">Shipping & Returns</Link></li>
-              <li><Link href="/" className="hover:text-white transition-colors">FAQs</Link></li>
+              <li><Link href="/contact-us" className="hover:text-white transition-colors">Contact Us</Link></li>
+              <li><Link href="/shipping-returns" className="hover:text-white transition-colors">Shipping & Returns</Link></li>
+              <li><Link href="/faqs" className="hover:text-white transition-colors">FAQs</Link></li>
             </ul>
           </div>
           
@@ -51,8 +72,8 @@ export function Footer() {
         <div className="border-t border-primary-foreground/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-primary-foreground/60">
           <p>&copy; 2024 Mayil Garments. All rights reserved.</p>
           <div className="flex gap-4">
-            <span className="hover:text-white cursor-pointer transition-colors">Privacy Policy</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Terms of Service</span>
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>

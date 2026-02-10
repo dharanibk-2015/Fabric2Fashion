@@ -1,10 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, User, Search, Menu, LogOut, Package, ChevronDown } from "lucide-react";
+import { ShoppingCart, User, Search, Menu, LogOut, Package, ChevronDown, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
 import { useAuth, useCart } from "@/lib/context";
+import { useWishlist } from "@/lib/hooks/useWishlist";
 import { Badge } from "@/components/ui/badge";
 import { products } from "@/lib/mockData";
 import {
@@ -35,10 +36,13 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
+  const { wishlist } = useWishlist();
   const [location, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [showMenDropdown, setShowMenDropdown] = useState(false);
   const [showKidsDropdown, setShowKidsDropdown] = useState(false);
+
+  console.log('Navbar user:', user);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,6 +206,18 @@ export function Navbar() {
             />
           </form>
           
+          <Link href="/wishlist">
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary relative">
+              <Heart className="h-5 w-5" />
+              {wishlist.length > 0 && (
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px]">
+                  {wishlist.length}
+                </Badge>
+              )}
+              <span className="sr-only">Wishlist</span>
+            </Button>
+          </Link>
+          
           <Link href="/cart">
             <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary relative">
               <ShoppingCart className="h-5 w-5" />
@@ -219,12 +235,17 @@ export function Navbar() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="text-muted-foreground hover:text-primary gap-2">
                   <User className="h-5 w-5" />
-                  <span className="hidden lg:inline-block">{user.name}</span>
+                  <span className="text-sm font-medium">{user.name || user.email}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>{user.name || user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <Link href="/profile">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <User className="mr-2 h-4 w-4" /> My Profile
+                  </DropdownMenuItem>
+                </Link>
                 {user.role === 'admin' && (
                   <Link href="/admin">
                     <DropdownMenuItem className="cursor-pointer">
@@ -232,6 +253,7 @@ export function Navbar() {
                     </DropdownMenuItem>
                   </Link>
                 )}
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer">
                   <LogOut className="mr-2 h-4 w-4" /> Logout
                 </DropdownMenuItem>

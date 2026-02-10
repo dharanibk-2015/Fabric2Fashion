@@ -11,6 +11,7 @@ interface Product {
   id: number;
   name: string;
   category: string;
+  subcategory?: string;
   price: number;
   image: string;
   description: string;
@@ -98,8 +99,11 @@ export function QuickView({ product, open, onOpenChange }: QuickViewProps) {
                 {isZoomed ? <ZoomOut className="h-5 w-5" /> : <ZoomIn className="h-5 w-5" />}
               </button>
             </div>
-            <div className="absolute top-4 left-4">
+            <div className="absolute top-4 left-4 flex gap-2">
               <Badge variant="secondary">{product.category}</Badge>
+              {product.subcategory && (
+                <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200">{product.subcategory}</Badge>
+              )}
             </div>
           </div>
           
@@ -107,7 +111,9 @@ export function QuickView({ product, open, onOpenChange }: QuickViewProps) {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h2 className="text-2xl font-serif font-bold text-primary">{product.name}</h2>
-                <p className="text-2xl font-bold text-accent mt-2">₹{product.price.toLocaleString('en-IN')}</p>
+                <p className="text-2xl font-bold text-accent mt-2">
+                  {product.price !== undefined ? `₹${product.price.toLocaleString('en-IN')}` : 'Price not available'}
+                </p>
               </div>
             </div>
             

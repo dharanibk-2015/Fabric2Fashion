@@ -5,9 +5,10 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/lib/context";
-import { useState, useRef } from "react";
+import { useWishlist } from "@/lib/hooks/useWishlist";
+import { useState, useRef, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Minus, Plus, ShoppingCart, Truck, ShieldCheck, Ruler, ZoomIn, Heart, Share2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Minus, Plus, ShoppingCart, Truck, ShieldCheck, Ruler, ZoomIn, Heart, HeartOff, Share2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ProductCard } from "@/components/product-card";
 
@@ -54,13 +55,40 @@ export default function ProductDetail() {
   const product = products.find((p) => p.id === productId);
   
   const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { toast } = useToast();
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(false);
   const imageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (product) {
+      setIsWishlisted(isInWishlist(product.id));
+    }
+  }, [product, isInWishlist]);
+
+  const handleWishlistToggle = () => {
+    if (!product) return;
+    
+    if (isWishlisted) {
+      removeFromWishlist(product.id);
+      toast({
+        title: "Removed from wishlist",
+        description: `${product.name} has been removed from your wishlist.`,
+      });
+    } else {
+      addToWishlist(product);
+      toast({
+        title: "Added to wishlist",
+        description: `${product.name} has been added to your wishlist.`,
+      });
+    }
+    setIsWishlisted(!isWishlisted);
+  };
 
   if (!product) {
     return (
@@ -164,7 +192,12 @@ export default function ProductDetail() {
 
           <div className="space-y-6">
             <div>
-              <Badge variant="secondary" className="mb-3">{product.category}</Badge>
+              <div className="flex gap-2 mb-3">
+                <Badge variant="secondary">{product.category}</Badge>
+                {product.subcategory && (
+                  <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200">{product.subcategory}</Badge>
+                )}
+              </div>
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-3">{product.name}</h1>
               
               <div className="flex items-baseline gap-3">
@@ -317,8 +350,22 @@ export default function ProductDetail() {
             </div>
 
             <div className="flex gap-4">
-              <Button variant="outline" className="flex-1">
-                <Heart className="mr-2 h-4 w-4" /> Add to Wishlist
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={handleWishlistToggle}
+              >
+                {isWishlisted ? (
+                  <>
+                    <HeartOff className="mr-2 h-4 w-4 text-destructive" /> 
+                    Remove from Wishlist
+                  </>
+                ) : (
+                  <>
+                    <Heart className="mr-2 h-4 w-4" /> 
+                    Add to Wishlist
+                  </>
+                )}
               </Button>
               <Button variant="outline" size="icon">
                 <Share2 className="h-4 w-4" />
